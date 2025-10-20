@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Chapitre Bonus - Mental & Habitudes : Jauge, Plan journalier intelligent</title>
+<meta name="description" content="Outil interactif : jauges mental/énergie/fatigue, courbe 52 semaines, mini-plan journalier personnalisé pour rester constant.">
+<style>
+:root{
+  --bg:#060607;
+  --panel:#0b0b0d;
+  --muted:#9aa3a6;
+  --gold:#d4af37;
+  --gold-2:#f7d77a;
+  --accent:#60d394;
+  --danger:#ff6b6b;
+  --glass: rgba(255,255,255,0.02);
+  --radius:12px;
+  --maxw:1200px;
+  --ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font-family:var(--ui);
+  background:linear-gradient(180deg,#050507 0%, #071217 100%);
+  color:#eaf0ee;
+  padding:20px;display:flex;justify-content:center;
+  -webkit-font-smoothing:antialiased;
+}
+.container{
+  width:100%;max-width:var(--maxw);border-radius:14px;padding:18px;
+  background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);
+  border:1px solid rgba(255,255,255,0.03);
+  box-shadow:0 18px 60px rgba(0,0,0,0.65);
+}
+.header{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.logo{width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold-2));display:flex;align-items:center;justify-content:center;color:#071014;font-weight:900;font-size:24px}
+.title h1{margin:0;font-size:20px}
+.title p{margin:4px 0 0 0;color:var(--muted);font-size:13px}
+
+/* layout */
+.main-grid{display:grid;grid-template-columns:1fr 360px;gap:14px}
+@media (max-width:1020px){ .main-grid{grid-template-columns:1fr} }
+
+.card{background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);margin-bottom:12px}
+.kicker{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.h2{color:var(--gold);font-weight:800;margin:6px 0}
+
+/* tabs */
+.tabs{display:flex;gap:8px;margin-bottom:8px}
+.tab{padding:8px 12px;border-radius:8px;background:rgba(255,255,255,0.02);cursor:pointer;color:var(--muted)}
+.tab.active{background:linear-gradient(90deg,var(--gold),var(--gold-2));color:#071014;font-weight:800}
+
+/* gauges */
+.gauges{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.gauge{width:180px;height:120px;border-radius:10px;padding:8px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);border:1px solid rgba(255,255,255,0.02);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge .label{font-size:13px;color:var(--muted)}
+.gauge .value{font-weight:800;font-size:20px;color:var(--gold)}
+.progress{width:100%;height:12px;border-radius:8px;background:rgba(255,255,255,0.03);overflow:hidden;margin-top:8px}
+.progress > i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-2));width:0%}
+
+/* chart area */
+.chart-area{margin-top:12px;display:flex;gap:12px;flex-wrap:wrap}
+.line-chart{flex:1;min-width:320px;height:220px;border-radius:10px;padding:10px;border:1px solid rgba(255,255,255,0.02);background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent)}
+.side-panel{width:340px}
+
+/* mini-plan */
+.plan{padding:10px;border-radius:8px;background:rgba(255,255,255,0.01);border:1px solid rgba(255,255,255,0.02)}
+.plan h3{margin:0 0 8px 0;color:var(--gold)}
+.plan ul{margin:8px 0 0 18px;color:var(--muted);line-height:1.6}
+
+/* controls */
+.controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.btn{padding:10px 12px;border-radius:8px;background:linear-gradient(90deg,var(--gold),var(--gold-2));border:0;color:#071014;font-weight:800;cursor:pointer}
+.btn-ghost{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:transparent;color:var(--muted);cursor:pointer}
+
+/* small */
+.small{font-size:13px;color:var(--muted)}
+.footer{margin-top:12px;color:var(--muted);font-size:13px;text-align:center}
+
+/* micro animations */
+@keyframes blink { 0%{opacity:1}50%{opacity:0.35}100%{opacity:1} }
+.logo{animation:blink 3s infinite ease-in-out}
+</style>
+</head>
+<body>
+  <div class="container" role="main" aria-labelledby="mainTitle">
+    <div class="header">
+      <div class="logo">IE</div>
+      <div class="title">
+        <h1 id="mainTitle">Chapitre Bonus — Mental & Habitude (Jauge + Plan journalier)</h1>
+        <p class="small">Jauges réelles, courbe 52 semaines, et plan quotidien automatique selon ton état du jour.</p>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <main>
+
+        <section class="card">
+          <div class="tabs" role="tablist">
+            <div class="tab active" data-tab="overview">Vue d'ensemble</div>
+            <div class="tab" data-tab="now">Niveau maintenant</div>
+            <div class="tab" data-tab="charts">Graphiques</div>
+            <div class="tab" data-tab="plan">Mini-plan journalier</div>
+            <div class="tab" data-tab="tools">Outils & Export</div>
+          </div>
+
+          <div id="tabContent">
+
+            <!-- Overview -->
+            <div data-panel="overview">
+              <div class="kicker">Intro</div>
+              <h2 class="h2">Pourquoi mesurer ton mental chaque jour</h2>
+              <p class="small">Ton niveau mental change tous les jours. Si tu t'entraînes aveuglément, tu risques le surmenage ou la stagnation. Ici on mesure trois choses essentielles : <strong>mental</strong> (motivation & clarté), <strong>fatigue</strong> (physique & cognitive) et <strong>énergie</strong> (vigueur, humeur). À partir de ces valeurs, on produit un mini-plan optimisé pour garder la constance.</p>
+
+              <div style="margin-top:10px" class="gauges">
+                <div class="gauge">
+                  <div class="label">Mental</div>
+                  <div id="gMental" class="value">--%</div>
+                  <div class="progress"><i id="pMental" style="width:0%"></i></div>
+                </div>
+                <div class="gauge">
+                  <div class="label">Fatigue (moins = mieux)</div>
+                  <div id="gFatigue" class="value">--%</div>
+                  <div class="progress"><i id="pFatigue" style="width:0%;background:linear-gradient(90deg,#ff8a8a,#ff6b6b)"></i></div>
+                </div>
+                <div class="gauge">
+                  <div class="label">Énergie</div>
+                  <div id="gEnergy" class="value">--%</div>
+                  <div class="progress"><i id="pEnergy" style="width:0%;background:linear-gradient(90deg,#60d394,#37c06a)"></i></div>
+                </div>
+              </div>
+
+              <div style="margin-top:12px" class="small">Astuce : remplis le tableau sous l'onglet "Niveau maintenant" avant d'utiliser le mini-plan. Les suggestions s'ajustent automatiquement.</div>
+            </div>
+
+            <!-- Now -->
+            <div data-panel="now" style="display:none">
+              <div class="kicker">Évalue-toi</div>
+              <h2 class="h2">Ton niveau du jour</h2>
+              <p class="small">Sois honnête. Cinq minutes suffisent.</p>
+
+              <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px">
+                <div style="flex:1;min-width:260px">
+                  <label class="small">Mental (0 très bas → 10 super)</label>
+                  <input id="inputMental" type="range" min="0" max="10" value="6" style="width:100%">
+                  <div class="small" id="valMental">6 / 10</div>
+
+                  <label style="margin-top:8px" class="small">Fatigue (0 pas fatigué → 10 exténué)</label>
+                  <input id="inputFatigue" type="range" min="0" max="10" value="3" style="width:100%">
+                  <div class="small" id="valFatigue">3 / 10</div>
+
+                  <label style="margin-top:8px" class="small">Énergie (0 fatigué → 10 plein d'énergie)</label>
+                  <input id="inputEnergy" type="range" min="0" max="10" value="7" style="width:100%">
+                  <div class="small" id="valEnergy">7 / 10</div>
+
+                  <div style="margin-top:10px" class="controls">
+                    <button class="btn" id="applyNow">Appliquer</button>
+                    <button class="btn-ghost" id="presetRest">Preset : repos</button>
+                    <button class="btn-ghost" id="presetFight">Preset : prêt</button>
+                  </div>
+                </div>
+
+                <div style="width:320px">
+                  <div class="card plan">
+                    <h3>Conseil instantané</h3>
+                    <div id="instantAdvice" class="small">Remplis les jauges et clique Appliquer.</div>
+                  </div>
+
+                  <div style="height:12px"></div>
+
+                  <div class="card plan">
+                    <h3>Journée cible</h3>
+                    <div id="dayOverview" class="small">Aucun plan généré</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Charts -->
+            <div data-panel="charts" style="display:none">
+              <div class="kicker">Visualiser</div>
+              <h2 class="h2">Courbe 52 semaines & Dopamine</h2>
+              <p class="small">La courbe est une estimation de ta probabilité d'exécution sur 52 semaines, ajustée par les facteurs du jour.</p>
+
+              <div class="chart-area">
+                <div class="line-chart">
+                  <svg id="weeksSvg" viewBox="0 0 600 220" preserveAspectRatio="none" width="100%" height="100%">
+                    <defs><linearGradient id="gCurve" x1="0" x2="1"><stop offset="0" stop-color="#d4af37"/><stop offset="1" stop-color="#f7d77a"/></linearGradient></defs>
+                    <path id="weeksPath" d="" fill="none" stroke="url(#gCurve)" stroke-width="3" stroke-linecap="round" />
+                    <g id="weeksGrid" stroke="rgba(255,255,255,0.03)"></g>
+                  </svg>
+                  <div class="small" style="margin-top:8px">Courbe = probabilité d'aller à la salle (%) selon ton profil quotidien.</div>
+                </div>
+
+                <div style="width:320px">
+                  <div class="card plan">
+                    <h3>Dopamine : boost rapide vs durable</h3>
+                    <div style="display:flex;gap:8px;align-items:center">
+                      <div id="donut" class="pie" style="width:140px;height:140px;border-radius:999px;background:conic-gradient(#d4af37 0 60%, #60d394 0 90%, #ff6b6b 0 100%);display:flex;align-items:center;justify-content:center;color:#071014;font-weight:800">+X%</div>
+                      <div style="flex:1">
+                        <div class="small">Instantané : likes / fun</div>
+                        <div class="small">Durable : progrès mesuré</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style="height:12px"></div>
+
+                  <div class="card plan">
+                    <h3>XP journalier</h3>
+                    <div id="xpBar" class="small">XP : 0 / 100</div>
+                    <div class="progress" style="margin-top:6px"><i id="xpFill" style="width:0%"></i></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Plan -->
+            <div data-panel="plan" style="display:none">
+              <div class="kicker">Plan journalier</div>
+              <h2 class="h2">Ton mini-plan pour aujourd'hui</h2>
+              <p class="small">Plan court, actionnable, et compatible avec ton niveau d'énergie du jour. Si t'es fatigué : on réduit le volume et on cible la qualité. Si t'es prêt : on pousse un peu plus.</p>
+
+              <div id="generatedPlan" class="plan">
+                <h3 id="planTitle">Aucun plan généré</h3>
+                <div id="planBody" class="small">Clique sur "Générer plan" depuis l'onglet Niveau maintenant.</div>
+                <div style="margin-top:10px" class="controls">
+                  <button class="btn" id="regenerate">Régénérer</button>
+                  <button class="btn-ghost" id="exportPlan">Exporter TXT</button>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Tools -->
+            <div data-panel="tools" style="display:none">
+              <div class="kicker">Outils</div>
+              <h2 class="h2">Exports & checklist</h2>
+              <p class="small">Copie rapide de la checklist du jour, export TXT du plan, ou remise à zéro des jauges.</p>
+
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+                <button class="btn" id="copyChecklist">Copier checklist</button>
+                <button class="btn" id="exportToday">Exporter plan (TXT)</button>
+                <button class="btn-ghost" id="resetAll">Réinitialiser tout</button>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- long scientific / motivational essay (collapsed by default) -->
+        <section class="card">
+          <div class="kicker">Leçon complète</div>
+          <h2 class="h2">Comprendre la formation d'habitude — version longue</h2>
+          <div class="small" style="line-height:1.6;max-height:260px;overflow:auto;padding-right:6px">
+            <p><strong>Récapitulatif scientifique (en clair)</strong> — Les habitudes se forment via répétition et récompense. La boucle cue-routine-reward solidifie une habitude. L'usage de signaux stables (heure, objet), la réduction des frictions, la planification d'intention et la mesure de progrès accélèrent la consolidation neurale. Le sommeil et la gestion du stress modulent la capacité d'exécution : sans sommeil suffisant, même un plan parfait échoue.</p>
+
+            <p>Application pratique : définis un signal fixe, écris la séance, prévois une récompense immédiate et mesure une métrique simple toutes les 4 semaines. Pour reprendre après une pause, réduis le volume une semaine et repars en progressant doucement.</p>
+</p>
+            **Règle 1 :** Pas d’excuses. Jamais.  
+**Règle 2 :** L’action d’aujourd’hui > la motivation de demain.  
+**Règle 3 :** Si t’as 5 minutes, t’as le temps de progresser.  
+**Règle 4 :** L’effort court devient habitude longue.  
+**Règle 5 :** Le corps suit la tête. Le mental commande.  
+          </p>
+
+**Micro-actions du jour :**
+- Bois un grand verre d’eau dès le réveil.  
+- 10 pompes, peu importe où.  
+- 1 minute de silence, sans téléphone.  
+- Écris **une seule phrase** sur ton ressenti après.  
+        </p>
+
+**Rappel :**  
+Tu n’as pas besoin d’être motivé.  
+Tu dois juste **être constant**.  
+Chaque jour. Même petit.  
+C’est comme ça qu’on devient solide.  
+      </p>
+
+**Phrase ancre :**
+> “Fais ce que tu dis, même quand personne regarde.”  
+
+            
+      </main>
+
+      <!-- Sidebar -->
+      <aside class="side-panel">
+        <div class="card">
+          <div class="kicker">Raccourcis</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+            <button class="btn" id="quickApply">Appliquer valeurs par défaut</button>
+            <button class="btn-ghost" id="quickRest">Preset : Repos complet</button>
+            <button class="btn-ghost" id="quickPush">Preset : Push intense</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="kicker">Rappel</div>
+          <div class="small" style="margin-top:8px">Un plan adapté aujourd'hui vaut mieux qu'une séance parfaite demain. Le but est la régularité.</div>
+        </div>
+
+        <div class="card">
+          <div class="kicker">Contact</div>
+          <div class="small" style="margin-top:8px">instant.eats@gmx.com</div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="footer">Instant Eats ©2025</div>
+  </div>
+
+<script>
+/* ====== Utilities & initial state ====== */
+function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
+let state = {
+  mental:6, fatigue:3, energy:7,
+  lastPlan: null,
+  baseWeeks: generateBaseWeeks()
+};
+
+/* ====== Tab handling ====== */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    const to = tab.dataset.tab;
+    document.querySelectorAll('[data-panel]').forEach(p=> p.style.display = p.dataset.panel === to ? '' : 'none');
+  });
+});
+
+/* ====== Inputs binding ====== */
+const inMental = document.getElementById('inputMental');
+const inFatigue = document.getElementById('inputFatigue');
+const inEnergy = document.getElementById('inputEnergy');
+const outMental = document.getElementById('valMental');
+const outFatigue = document.getElementById('valFatigue');
+const outEnergy = document.getElementById('valEnergy');
+
+inMental.addEventListener('input', ()=>{ outMental.textContent = inMental.value + ' / 10'; });
+inFatigue.addEventListener('input', ()=>{ outFatigue.textContent = inFatigue.value + ' / 10'; });
+inEnergy.addEventListener('input', ()=>{ outEnergy.textContent = inEnergy.value + ' / 10'; });
+
+/* Presets */
+document.getElementById('presetRest').addEventListener('click', ()=>{
+  inMental.value = 4; inFatigue.value = 7; inEnergy.value = 3;
+  outMental.textContent = '4 / 10'; outFatigue.textContent = '7 / 10'; outEnergy.textContent = '3 / 10';
+});
+document.getElementById('presetFight').addEventListener('click', ()=>{
+  inMental.value = 8; inFatigue.value = 2; inEnergy.value = 9;
+  outMental.textContent = '8 / 10'; outFatigue.textContent = '2 / 10'; outEnergy.textContent = '9 / 10';
+});
+
+/* Apply Now */
+document.getElementById('applyNow').addEventListener('click', ()=>{
+  const m = Number(inMental.value), f = Number(inFatigue.value), e = Number(inEnergy.value);
+  state.mental = clamp(m,0,10);
+  state.fatigue = clamp(f,0,10);
+  state.energy = clamp(e,0,10);
+  updateGauges();
+  const advice = buildInstantAdvice(state);
+  document.getElementById('instantAdvice').textContent = advice.short;
+  document.getElementById('dayOverview').textContent = advice.summary;
+  // update charts
+  const adjusted = applyToWeeks(state.baseWeeks, state);
+  drawWeeks(adjusted);
+  updateDonutAndXP(state);
+  // switch to plan tab automatically
+  document.querySelector('.tab[data-tab="plan"]').click();
+  // generate plan
+  const plan = generateDailyPlan(state);
+  renderPlan(plan);
+});
+
+/* Quick apply buttons */
+document.getElementById('quickApply').addEventListener('click', ()=>{
+  inMental.value = 6; inFatigue.value = 3; inEnergy.value = 7;
+  outMental.textContent = '6 / 10'; outFatigue.textContent = '3 / 10'; outEnergy.textContent = '7 / 10';
+  document.getElementById('applyNow').click();
+});
+document.getElementById('quickRest').addEventListener('click', ()=>{ inMental.value=3; inFatigue.value=8; inEnergy.value=2; document.getElementById('applyNow').click(); });
+document.getElementById('quickPush').addEventListener('click', ()=>{ inMental.value=9; inFatigue.value=1; inEnergy.value=9; document.getElementById('applyNow').click(); });
+
+/* Reset all */
+document.getElementById('resetAll').addEventListener('click', ()=>{
+  inMental.value=6; inFatigue.value=3; inEnergy.value=7;
+  outMental.textContent='6 / 10'; outFatigue.textContent='3 / 10'; outEnergy.textContent='7 / 10';
+  state = {...state, mental:6,fatigue:3,energy:7, baseWeeks: generateBaseWeeks()};
+  updateGauges();
+  drawWeeks(state.baseWeeks);
+  updateDonutAndXP(state);
+  document.getElementById('instantAdvice').textContent = 'Remplis les jauges et clique Appliquer.';
+  document.getElementById('dayOverview').textContent = 'Aucun plan généré';
+  document.getElementById('planTitle').textContent = 'Aucun plan généré';
+  document.getElementById('planBody').innerHTML = 'Clique sur "Générer plan" depuis l\'onglet Niveau maintenant.';
+});
+
+/* ====== Gauge update ====== */
+function updateGauges(){
+  const m = state.mental * 10;
+  const f = state.fatigue * 10;
+  const e = state.energy * 10;
+  document.getElementById('gMental').textContent = m + '%';
+  document.getElementById('pMental').style.width = m + '%';
+  document.getElementById('gFatigue').textContent = f + '%';
+  document.getElementById('pFatigue').style.width = f + '%';
+  document.getElementById('gEnergy').textContent = e + '%';
+  document.getElementById('pEnergy').style.width = e + '%';
+}
+
+/* ====== Instant advice builder ====== */
+function buildInstantAdvice(s){
+  // logic: if fatigue high -> rest-focused; if mental high & energy high -> push; if mental low but energy ok -> short focused session
+  let short=''; let summary='';
+  if(s.fatigue >= 7){
+    short = 'Option repos : séance courte mobilité ou repos actif (20–25min). Hydratation, sommeil prioritaire.';
+    summary = 'Reste prudent : mobilité 20min + sommeil. Evite charges lourdes.';
+  } else if(s.mental >=7 && s.energy >=7){
+    short = 'Pousse un peu : séance complète 45–60min, focus volume et progression.';
+    summary = 'Séance prête : objectif charge progressive, 45–60min.';
+  } else if(s.mental <=4 && s.energy >=6){
+    short = 'Faire court & qualitatif : 25–35min, mouvements composés légers, technique.';
+    summary = 'Séance courte : qualité > quantité.';
+  } else if(s.energy <=4 && s.fatigue <=4){
+    short = 'Énergie basse mais pas fatigué : séance modérée 30–40min + courte sieste après.';
+    summary = '30–40min, focus cardio léger + mobilité.';
+  } else {
+    short = 'Séance standard 40–50min : composés + un travail de mobilité ou cœur.';
+    summary = 'Séance standard : 40–50min.';
+  }
+  return {short, summary};
+}
+
+/* ====== Plan generation ====== */
+function generateDailyPlan(s){
+  // returns structured plan with warmup, main, accessory, cooldown and reward
+  const plan = {warmup:[], main:[], accessory:[], cooldown:[], reward:''};
+  // warmup based on fatigue
+  if(s.fatigue >=7){
+    plan.warmup.push('5–8 min marche légère ou vélo');
+    plan.warmup.push('Mobilité générale 8–10 min (hanches, épaules, thorax)');
+    plan.main.push('Séance mobilité / force légère : ex : goblet squat 3x8 @50%, rows 3x8 @50%');
+    plan.accessory.push('Respiration & 5 min de relaxation');
+    plan.cooldown.push('Étirements doux 6 min');
+    plan.reward = 'Smoothie léger + 20 min lecture';
+  } else if(s.mental >=7 && s.energy >=7){
+    plan.warmup.push('8 min cardio léger + activation (band walks, glute bridges)');
+    plan.main.push('3 mouvements composés : Squat 4x6, Bench 4x6, Deadlift léger 3x5');
+    plan.main.push('Superset hypt: 3x10 pull-ups / push-ups');
+    plan.accessory.push('Core 3x plank 60s');
+    plan.cooldown.push('Foam roll 6 min');
+    plan.reward = 'Repas protéiné + 30 min détente';
+  } else if(s.mental <=4 && s.energy >=6){
+    plan.warmup.push('6 min cardio léger');
+    plan.main.push('Technique + tempo : Squat 3x6 tempo 3s down');
+    plan.accessory.push('Band rows 3x12, face pulls 3x12');
+    plan.cooldown.push('Respiration 6 min');
+    plan.reward = 'Podcast 20 min';
+  } else if(s.energy <=4 && s.fatigue <=4){
+    plan.warmup.push('5 min marche + mobilité ciblée');
+    plan.main.push('Cardio léger 20–30 min (vélo ou rameur) ou séance de rétablissement');
+    plan.accessory.push('Mobilité & respiration 10 min');
+    plan.cooldown.push('Sommeil / sieste conseillé');
+    plan.reward = 'Sieste courte 20–30 min';
+  } else {
+    plan.warmup.push('7 min activation');
+    plan.main.push('Full-body modéré 40–50min : composés + 2 accessoires');
+    plan.accessory.push('Core & mobility 8 min');
+    plan.cooldown.push('Stretch 6 min');
+    plan.reward = 'Bain chaud ou smoothie';
+  }
+
+  // compute estimated duration and intensity
+  const duration = estimateDuration(plan);
+  const intensity = estimateIntensity(s);
+  plan.meta = {duration, intensity};
+  state.lastPlan = plan;
+  return plan;
+}
+
+function estimateDuration(plan){
+  // rough: warmup 8, main 30-45 depending, accessory 8-12, cooldown 6
+  let main = 30;
+  if(plan.main.length >=3) main = 40;
+  if(plan.main.length >=4) main = 50;
+  const warm = 8;
+  const acc = 8;
+  const cool = 6;
+  return warm + main + acc + cool;
+}
+function estimateIntensity(s){
+  // simple index 1-10
+  let base = Math.round((s.mental + s.energy)/2 - s.fatigue*0.6);
+  base = clamp(base,1,10);
+  return base;
+}
+
+/* render plan */
+function renderPlan(plan){
+  document.getElementById('planTitle').textContent = `Plan : ${plan.meta.duration} min • Intensité ${plan.meta.intensity}/10`;
+  const parts = [
+    `<strong>Warmup</strong><ul>${plan.warmup.map(x=>`<li>${x}</li>`).join('')}</ul>`,
+    `<strong>Main</strong><ul>${plan.main.map(x=>`<li>${x}</li>`).join('')}</ul>`,
+    `<strong>Accessory</strong><ul>${plan.accessory.map(x=>`<li>${x}</li>`).join('')}</ul>`,
+    `<strong>Cooldown</strong><ul>${plan.cooldown.map(x=>`<li>${x}</li>`).join('')}</ul>`,
+    `<strong>Récompense</strong><p>${plan.reward}</p>`
+  ];
+  document.getElementById('planBody').innerHTML = parts.join('');
+}
+
+/* Regenerate button */
+document.getElementById('regenerate').addEventListener('click', ()=>{
+  if(!state) return;
+  const plan = generateDailyPlan(state);
+  renderPlan(plan);
+});
+
+/* Export plan to TXT */
+document.getElementById('exportPlan').addEventListener('click', ()=>{
+  const p = state.lastPlan || generateDailyPlan(state);
+  const lines = [
+    `Plan journalier Instant Eats`,
+    `Durée estimée : ${p.meta.duration} min • Intensité : ${p.meta.intensity}/10`,
+    '',
+    'Warmup:',
+    ...p.warmup.map(x=>`- ${x}`),
+    '',
+    'Main:',
+    ...p.main.map(x=>`- ${x}`),
+    '',
+    'Accessory:',
+    ...p.accessory.map(x=>`- ${x}`),
+    '',
+    'Cooldown:',
+    ...p.cooldown.map(x=>`- ${x}`),
+    '',
+    `Récompense : ${p.reward}`
+  ];
+  const blob = new Blob([lines.join('\\n')], {type:'text/plain'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `plan_journalier_instant_eats.txt`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+
+/* copy checklist */
+document.getElementById('copyChecklist').addEventListener('click', ()=>{
+  const p = state.lastPlan || generateDailyPlan(state);
+  const checklist = [
+    `Checklist — Plan ${p.meta.duration}min Int ${p.meta.intensity}/10`,
+    '',
+    'Warmup:',
+    ...p.warmup.map(x=>`- ${x}`),
+    '',
+    'Main:',
+    ...p.main.map(x=>`- ${x}`),
+    '',
+    `Récompense : ${p.reward}`
+  ].join('\\n');
+  navigator.clipboard && navigator.clipboard.writeText(checklist).then(()=> alert('Checklist copiée'), ()=> alert('Copie impossible'));
+});
+
+/* exportToday button (from tools) */
+document.getElementById('exportToday').addEventListener('click', ()=>{
+  document.getElementById('exportPlan').click();
+});
+
+/* ====== Weeks curve generation & draw ====== */
+function generateBaseWeeks(){
+  // 52 weeks baseline ~55% with small seasonality
+  const arr = [];
+  for(let i=0;i<52;i++){
+    const season = 6 * Math.sin((i/52)*2*Math.PI);
+    const noise = (Math.random()-0.5)*4;
+    const val = clamp(Math.round((55 + season + noise)*10)/10, 5, 95);
+    arr.push(val);
+  }
+  return arr;
+}
+
+function applyToWeeks(weeks, s){
+  // adjust by mental(+), energy(+), fatigue(-)
+  const sleepFactor = (s.energy - s.fatigue) * 1.2; // heuristic
+  const moodFactor = (s.mental - 5) * 1.5;
+  return weeks.map(v=>{
+    let nv = v + sleepFactor + moodFactor;
+    nv = clamp(Math.round(nv*10)/10, 2, 98);
+    return nv;
+  });
+}
+
+function drawWeeks(weeksArr){
+  const svg = document.getElementById('weeksSvg');
+  const path = document.getElementById('weeksPath');
+  const left = 20, right = 580, top=10, bottom=200;
+  const step = (right-left)/(weeksArr.length-1);
+  let d = '';
+  const max=100,min=0;
+  weeksArr.forEach((v,i)=>{
+    const x = left + i*step;
+    const y = bottom - ((v-min)/(max-min))*(bottom-top);
+    d += (i===0? 'M':' L') + x.toFixed(2) + ' ' + y.toFixed(2);
+  });
+  path.setAttribute('d', d);
+  // animate
+  const len = path.getTotalLength();
+  path.style.strokeDasharray = len;
+  path.style.strokeDashoffset = len;
+  path.getBoundingClientRect();
+  path.style.transition = 'stroke-dashoffset 900ms ease-out';
+  path.style.strokeDashoffset = '0';
+}
+
+/* ====== Donut & XP update ====== */
+function updateDonutAndXP(s){
+  // donut: proportion durable vs instant vs noise
+  // heuristic: durable increases with (mental+energy)/2, instant with social drive (not modeled) -> keep simple
+  const durable = clamp(Math.round(((s.mental + s.energy)/20)*100), 5, 90); // %
+  const instant = clamp(100 - durable - 10, 5, 90);
+  const noise = clamp(100 - durable - instant, 0, 90);
+  const conic = `conic-gradient(#d4af37 0 ${durable}%, #60d394 ${durable}% ${durable+instant}%, #ff6b6b ${durable+instant}% 100%)`;
+  document.getElementById('donut').style.background = conic;
+  document.getElementById('donut').textContent = `${durable}%`;
+  // XP: scale intensity * duration
+  const intensity = estimateIntensity(s);
+  const estDur = estimateDuration(generateDailyPlan(s));
+  const xp = clamp(Math.round((intensity/10)*(estDur/60)*100), 0, 120);
+  document.getElementById('xpBar').textContent = `XP : ${xp} / 100`;
+  document.getElementById('xpFill').style.width = Math.min(100, xp) + '%';
+}
+
+/* ====== Initial render ====== */
+updateGauges();
+drawWeeks(state.baseWeeks);
+updateDonutAndXP(state);
+
+/* regenerate from tools */
+document.getElementById('copyChecklist').addEventListener('click', ()=>{}); // handled earlier
+
+/* Simple keyboard shortcuts */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'g') document.getElementById('applyNow').click();
+  if(e.key === 'p') document.getElementById('regenerate').click();
+});
+
+/* End */
+</script>
+</body>
+</html>
